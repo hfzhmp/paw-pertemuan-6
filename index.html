@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TaskFlow Kuliah | Manajemen Tugas TypeScript &amp; Vite</title>
+    <meta
+      name="description"
+      content="Aplikasi daftar tugas kuliah berbasis TypeScript dan Vite dengan fitur CRUD, filter status, localStorage, environment variables, dan ringkasan teknis."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="TaskFlow Kuliah — TypeScript &amp; Vite" />
+    <meta
+      property="og:description"
+      content="Kelola daftar tugas kuliah semester ini menggunakan aplikasi web sederhana berbasis TypeScript dan Vite."
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231e3a5f'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <div>
+          <p class="eyebrow" id="app-meta">Pengembangan Aplikasi Web</p>
+          <h1 id="app-title">TaskFlow Kuliah</h1>
+          <p class="subtitle" id="app-author">Hafizh Maulana Praditya</p>
+        </div>
+        <span class="version-badge" id="app-version">v1.0.0</span>
+      </div>
+    </header>
+
+    <main class="container main-layout">
+      <section class="stats-grid" aria-label="Ringkasan status tugas">
+        <article class="stat-card">
+          <span class="stat-label">Total Tugas</span>
+          <strong class="stat-value" id="stat-total">0</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Belum Selesai</span>
+          <strong class="stat-value stat-pending" id="stat-pending">0</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Selesai</span>
+          <strong class="stat-value stat-done" id="stat-done">0</strong>
+        </article>
+      </section>
+
+      <div class="workspace-grid">
+        <section class="card" aria-labelledby="form-heading">
+          <h2 id="form-heading">Tambah Tugas Baru</h2>
+          <form id="task-form" class="task-form" novalidate>
+            <div class="field">
+              <label for="task-title">Judul Tugas *</label>
+              <input
+                type="text"
+                id="task-title"
+                name="title"
+                placeholder="Contoh: Review jurnal keamanan jaringan"
+                required
+                maxlength="120"
+              />
+            </div>
+
+            <div class="field">
+              <label for="task-course">Mata Kuliah *</label>
+              <input
+                type="text"
+                id="task-course"
+                name="course"
+                list="course-suggestions"
+                placeholder="Pilih atau ketik mata kuliah"
+                required
+                maxlength="80"
+              />
+              <datalist id="course-suggestions">
+                <option value="Manajemen Basis Data"></option>
+                <option value="Manajemen Proyek Perangkat Lunak"></option>
+                <option value="Kewirausahaan &amp; Etika"></option>
+                <option value="Intelegensia Buatan"></option>
+                <option value="Interaksi Manusia dan Komputer"></option>
+                <option value="Jaringan Komputer"></option>
+                <option value="Pengembangan Aplikasi Mobile"></option>
+                <option value="Pengembangan Aplikasi Web"></option>
+              </datalist>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="task-due">Tenggat Waktu *</label>
+                <input type="date" id="task-due" name="dueDate" required />
+              </div>
+
+              <div class="field">
+                <label for="task-priority">Prioritas</label>
+                <select id="task-priority" name="priority">
+                  <option value="Rendah">Rendah</option>
+                  <option value="Sedang" selected>Sedang</option>
+                  <option value="Tinggi">Tinggi</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="task-notes">Catatan (Opsional)</label>
+              <textarea
+                id="task-notes"
+                name="notes"
+                rows="3"
+                maxlength="240"
+                placeholder="Detail singkat atau tautan referensi"
+              ></textarea>
+            </div>
+
+            <p class="form-error" id="form-error" role="alert" hidden></p>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="submit-btn">
+                Tambah Tugas
+              </button>
+              <button
+                type="button"
+                class="btn btn-secondary"
+                id="cancel-edit-btn"
+                hidden
+              >
+                Batal Edit
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card" aria-labelledby="list-heading">
+          <div class="list-header">
+            <h2 id="list-heading">Daftar Tugas Kuliah</h2>
+            <button
+              type="button"
+              class="btn btn-ghost"
+              id="reset-demo-btn"
+            >
+              Reset Data Contoh
+            </button>
+          </div>
+
+          <div class="toolbar">
+            <div class="filter-group" role="group" aria-label="Filter status">
+              <button
+                type="button"
+                class="chip is-active"
+                data-filter="all"
+                aria-pressed="true"
+              >
+                Semua
+              </button>
+              <button
+                type="button"
+                class="chip"
+                data-filter="Belum Selesai"
+                aria-pressed="false"
+              >
+                Belum Selesai
+              </button>
+              <button
+                type="button"
+                class="chip"
+                data-filter="Selesai"
+                aria-pressed="false"
+              >
+                Selesai
+              </button>
+            </div>
+
+            <div class="field search-field">
+              <label for="search-input" class="sr-only">Cari tugas</label>
+              <input
+                type="search"
+                id="search-input"
+                placeholder="Cari judul atau mata kuliah..."
+              />
+            </div>
+          </div>
+
+          <ul class="task-list" id="task-list" aria-live="polite"></ul>
+          <p class="empty-state" id="empty-state" hidden>
+            Tidak ada tugas yang cocok dengan filter atau pencarian saat ini.
+          </p>
+        </section>
+      </div>
+
+      <section
+        id="penjelasan-teknis"
+        class="card tech-notes"
+        aria-labelledby="tech-heading"
+      >
+        <h2 id="tech-heading">
+          Ringkasan Penggunaan Git, npm, TypeScript, Vite &amp; Environment
+          Variables
+        </h2>
+        <div class="notes-grid">
+          <article class="note-item">
+            <h3>Git &amp; GitHub</h3>
+            <p>
+              Digunakan untuk mencatat riwayat perubahan kode melalui commit
+              terpisah, mengembangkan fitur di branch berbeda, meninjau
+              perubahan lewat Pull Request, menyelesaikan merge conflict secara
+              terkontrol, dan menjaga file sensitif tidak ikut terunggah lewat
+              <code>.gitignore</code>.
+            </p>
+          </article>
+
+          <article class="note-item">
+            <h3>npm &amp; Semantic Versioning</h3>
+            <p>
+              <code>package.json</code> mengatur perintah build/dev melalui
+              <code>scripts</code> serta memisahkan <code>dependencies</code>
+              (kode runtime browser) dari <code>devDependencies</code> (alat
+              pengembangan seperti TypeScript dan Vite). Format versi
+              <code>MAJOR.MINOR.PATCH</code> menjaga kompatibilitas pembaruan
+              paket lewat tanda <code>^</code> atau <code>~</code>.
+            </p>
+          </article>
+
+          <article class="note-item">
+            <h3>TypeScript (Compiler / Transpiler)</h3>
+            <p>
+              Menambahkan sistem tipe statis (primitive, array,
+              <code>interface</code>, <code>type</code> alias/union, dan
+              generics) untuk mencegah bug sebelum aplikasi dijalankan. Saat
+              proses build, <code>tsc</code> bertindak sebagai
+              <strong>type-checker / compiler</strong> yang memvalidasi tipe,
+              lalu TypeScript di-<strong>transpile</strong> menjadi JavaScript
+              standar karena browser tidak menjalankan file <code>.ts</code>
+              secara langsung.
+            </p>
+          </article>
+
+          <article class="note-item">
+            <h3>Vite (Dev Server &amp; Bundler)</h3>
+            <p>
+              Saat pengembangan, Vite memanfaatkan ES Modules bawaan browser
+              sehingga startup dan HMR instan. Saat produksi
+              (<code>vite build</code>), Vite bertindak sebagai
+              <strong>bundler</strong> (berbasis Rollup) yang menggabungkan,
+              mengoptimasi, dan meminifikasi modul TypeScript/CSS menjadi aset
+              statis di folder <code>dist/</code>.
+            </p>
+          </article>
+
+          <article class="note-item">
+            <h3>Environment Variables</h3>
+            <p>
+              Konfigurasi non-rahasia (nama aplikasi, versi, pemilik, dan kunci
+              <code>localStorage</code>) disimpan di <code>.env</code> dengan
+              prefix <code>VITE_</code> dan didokumentasikan lewat
+              <code>.env.example</code>. File <code>.env</code> dimasukkan ke
+              <code>.gitignore</code> dan rahasia seperti password atau API key
+              pribadi tidak boleh disimpan di kode client.
+            </p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>&copy; 2026 Hafizh Maulana Praditya</p>
+        <a href="https://github.com/hfzhmp" target="_blank" rel="noopener noreferrer">
+          GitHub (@hfzhmp)
+        </a>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
