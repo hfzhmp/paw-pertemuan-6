@@ -9,7 +9,7 @@ Aplikasi daftar tugas kuliah berbasis TypeScript dan Vite untuk mata kuliah Peng
 4. Build produksi: `npm run build`
 
 ## Status Proyek
-Versi awal aplikasi CRUD tugas kuliah.
+Versi 1.0 selesai: CRUD, filter status, pencarian, dan penyimpanan localStorage aktif.
 
 ## Daftar Script npm
 - `npm run dev` : menjalankan development server Vite
